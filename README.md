@@ -59,6 +59,13 @@ Then open `http://<camera-ip>:8090/`.
 2. Press **🧵 Stitch all on the card**
 3. Each un-stitched `PIC_` folder becomes a 7680×3840 RAW DNG under `stitch/` (~40 s each;
    already stitched folders are skipped)
+4. **⏏ Exit stitch mode** returns the camera to recording over the network (entering
+   the mode still requires the physical button — the firmware gate allows only that)
+5. **🗑 Delete stitched files** clears `stitch/` after download (verified empty; needs
+   stitch mode off)
+
+Downloading stitched files: the `📥 stitch/` link in the status line (or the camera's
+built-in file index on port 8000).
 
 Note: Insta360's manual claims the Stitching Box does not support RAW. **It does** —
 the firmware ships a `file_raw_stitcher` and the task queue accepts DNG folders.

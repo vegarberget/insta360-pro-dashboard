@@ -59,6 +59,11 @@ task `state` moves through pending → … → `finish`. A night 6×DNG pano too
 
 Notes:
 
+* ⚠ `blend.mode: "3d_top_left"` (taken from the historic jobs) produces an
+  **over-under stereo pair**, not a single 2D equirect. For normal photos use
+  `"mode": "normal"` (pending verification against firmware) or omit `blend`.
+  The camera's Stitcher app exposes 2D modes; only historic 3D jobs used
+  `3d_top_left`.
 * The official manual says Stitching Box "only supports … photos (except for Raw)".
   **Outdated** — the firmware contains `file_raw_stitcher.cpp` and stitches DNG
   folders happily. Historic camera logs show previous owners doing exactly this.
@@ -68,8 +73,18 @@ Notes:
   (factory `offset_pano_4_3` string).
 * `gyro.enable: true` is available for horizon-locking (gyro.dat sits next to
   the DNGs).
+* **Remote mode toggle:** `stitcher.stop_stitching_box` via the portal exits
+  stitch mode (verified — recording becomes available again). Entering mode
+  over the network is NOT possible: the portal itself gates on the mode flag
+  (chicken-and-egg). The physical button sends an OLED event internally
+  (`/data/fifo_write_client`, 8-byte header `>II(2,len)` + `{"action":50}`)
+  which a root shell could in principle emulate — attempts did not reach the
+  handler (the consumer appears to be the `poll/` monitor service); treat
+  as unsolved.
 * Error `code -410` from the stitch portal = message-level parse reject, i.e.
   wrong envelope — not a parameter complaint.
+* Error `code -413 "operation not allowed in this state"` also means the box
+  is not running — map both to "mode off" in clients.
 
 ## Misc firmware gotchas
 
