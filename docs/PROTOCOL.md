@@ -73,14 +73,22 @@ Notes:
   (factory `offset_pano_4_3` string).
 * `gyro.enable: true` is available for horizon-locking (gyro.dat sits next to
   the DNGs).
-* **Remote mode toggle:** `stitcher.stop_stitching_box` via the portal exits
-  stitch mode (verified — recording becomes available again). Entering mode
-  over the network is NOT possible: the portal itself gates on the mode flag
-  (chicken-and-egg). The physical button sends an OLED event internally
-  (`/data/fifo_write_client`, 8-byte header `>II(2,len)` + `{"action":50}`)
-  which a root shell could in principle emulate — attempts did not reach the
-  handler (the consumer appears to be the `poll/` monitor service); treat
-  as unsolved.
+* **Remote mode toggle:** entering stitch mode is NOT possible over the
+  network: the stitch portal itself gates on the mode flag (chicken-and-egg),
+  and no route bypasses the gate. Two clean captures while the button was
+  pressed showed the OLED-key FIFO (`/data/fifo_write_client`) carries NO
+  traffic for stitch-mode presses — the emulation theory is dead.
+  `stitcher.stop_stitching_box` via the portal stops the stitching ENGINE
+  (native `done`, tasks stop), but the on-camera screen is owned by
+  `pro_service`, which does not follow it: the display may keep showing the
+  stitch view until the physical button is pressed.
+* **Ops — ws_src recovery:** the Flask service (`python3.5 ws_src`, cwd
+  `/system/python/prog`, port 20000) does NOT auto-restart if killed, and a
+  long `SIGSTOP` froze its accept loop permanently (process alive, listener
+  gone). Manual relaunch that works:
+  `nsenter -t1 -m sh -c 'cd /system/python/prog && setsid python3.5 ws_src > /data/ws_src_restart.log 2>&1 &'`
+  with PATH including `/system/python/usr/local/bin`. After restart
+  `_stitchMode` = False regardless of the native box state.
 * Error `code -410` from the stitch portal = message-level parse reject, i.e.
   wrong envelope — not a parameter complaint.
 * Error `code -413 "operation not allowed in this state"` also means the box

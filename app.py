@@ -2261,8 +2261,8 @@ def box_stitch_start():
 SPRAAK = {"val": "nn"}
 
 TX_PHRASES = [
-    ("no er sy-modus AV — sym med 🧵 eller trykk knappen att for å sy",
-     "stitch mode is now OFF — record as usual, or press the camera button again to stitch"),
+    ("Sy-maskina er stoppa. Viser skjermen på kameraet framleis symodus, trykk den fysiske knappen éin gong for nullstilling.",
+     "The stitching engine is stopped. If the camera screen still shows stitch mode, press the physical button once to reset it."),
     ("Sy-boksen er allereie AV", "The stitch box is already OFF"),
     ("Sy-modus er PÅ — sletting krev at du slår han AV først (⏏)",
      "Stitch mode is ON — you must turn it OFF first (⏏)"),
@@ -2428,7 +2428,8 @@ def utfor(name, arg=None):
             return 409, {"error": "Sy-boksen er allereie AV"}
         r = osc_stitch("stitcher.stop_stitching_box", timeout=40)
         logg("Sy-boks: bad om å forlæte sy-modus")
-        return 200, {"melding": ("no er sy-modus AV — sym med 🧵 eller trykk knappen att for å sy"
+        return 200, {"melding": ("Sy-maskina er stoppa. Viser skjermen på kameraet framleis "
+                                 "symodus, trykk den fysiske knappen éin gong for nullstilling."
                                  if r.get("state") == "done"
                                  else json.dumps(r, ensure_ascii=False)[:200])}
     if name == "box_rydd":
